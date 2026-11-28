@@ -130,8 +130,8 @@ pip install numpy==2.4.6 pandas==2.2.3 torch==2.14.1 scikit-learn==1.6.1 scipy==
 | **주요 알고리즘 1**  | Content-based Filtering | L2 정규화 장르 행렬 $G$에 대해 `TARGET` 사용자 이력 잔차 $q_u$를 Ridge 회귀로 적합해 개인 장르 계수 추정 ($H=0$이면 Bias fallback). | `CONTENT_REG=6` (`NumPy` / `SciPy` 자체 구현) |
 | **주요 알고리즘 2**  | Baseline-adjusted CF (User-CF & Item-CF) | 기준선 잔차 기반 양(+)의 Centered Cosine(Pearson) 유사도 + 공통 평가 수축(Item: $\frac{n}{n+7}$, User: $\frac{n}{n+4}, n \ge 2$) + Top-30 이웃 가중 평균. | `KNN=30` (`NumPy` / 1M은 `SciPy CSR` 희소 최적화 자체 구현) |
 | **주요 알고리즘 3**  | Regularized Latent-Factor MF (`DemoMF`) | 인구통계 벡터 $d_u$를 편향 및 24차원 잠재 공간에 직접 결합: $\hat{r}_{ui} = \mu + b_i + b_u + d_u^\top w + (p_u + d_u^\top W)^\top q_i$. 신규 사용자는 공동 Ridge fold-in으로 $b_u, p_u$ 추론. | `MF_RANK=24`, `AdamW(lr=0.012, wd=0.003)`, `FOLDIN_REG=8`, L2 `0.01` (`PyTorch` + `SciPy`) |
-| **보조 알고리즘 4** (Frequent Itemsets [7]) | Apriori (추천 분리) | 인구통계 토큰 $\to$ 상대 선호 장르(`Likes=<Genre>`) 연관 규칙 탐색(Support, Confidence, Lift). | 최대 크기 3, `min_conf=0.15`, `min_sup` 20명(100K) / 129명(1M) (자체 구현) |
-| **보조 알고리즘 5** (Clustering [8]) | K-Means (추천 분리) | 인구통계 배제 순수 장르 상대 선호 기반 군집화 및 Silhouette·인구통계 교차표 검증. | $k \in \{3, 4, 5, 6\}$, `n_init=10`, `SEED=42` (`scikit-learn`) |
+| **보조 알고리즘 4** (Frequent Itemsets [5]) | Apriori (추천 분리) | 인구통계 토큰 $\to$ 상대 선호 장르(`Likes=<Genre>`) 연관 규칙 탐색(Support, Confidence, Lift). | 최대 크기 3, `min_conf=0.15`, `min_sup` 20명(100K) / 129명(1M) (자체 구현) |
+| **보조 알고리즘 5** (Clustering [6]) | K-Means (추천 분리) | 인구통계 배제 순수 장르 상대 선호 기반 군집화 및 Silhouette·인구통계 교차표 검증. | $k \in \{3, 4, 5, 6\}$, `n_init=10`, `SEED=42` (`scikit-learn`) |
 
 ### 하이브리드 결합 구조의 비대칭성 및 1M 대용량 최적화 (Table 3)
 - **후처리 잔차 보정 (Bias / Content-based / User-CF / Item-CF):** `SOURCE` 잔차 행렬에 대해 영화별 인구통계 joint Ridge 회귀(`DEMO_REG=25`) 가중치 $W_{\text{demo}}$를 추정하고 $d_u^\top W_{\text{demo}}$를 가산합니다($H > 0$일 때 프로필 평균 보정값의 $\frac{H}{H+\lambda_u}$만큼 상쇄해 이중 계산 방지).
@@ -216,23 +216,22 @@ jupyter nbconvert --to notebook --execute "SCE331_MovieLens_1M_Age_Gender_Occupa
 
 ## References and external code
 
-### References (IEEE Style — 보고서 [1]–[12]와 번호 일치)
+### References (IEEE Style — 보고서 [1]–[11]와 번호 일치)
 [1] F. M. Harper and J. A. Konstan, "The MovieLens Datasets: History and Context," *ACM Transactions on Interactive Intelligent Systems (TiiS)*, vol. 5, no. 4, pp. 1–19, Dec. 2015.  
 [2] GroupLens Research, "MovieLens 100K Dataset," University of Minnesota, 1998. [Online]. Available: https://grouplens.org/datasets/movielens/100k/ (Accessed: Nov. 24, 2026).  
 [3] GroupLens Research, "MovieLens 1M Dataset," University of Minnesota, 2003. [Online]. Available: https://grouplens.org/datasets/movielens/1m/ (Accessed: Nov. 24, 2026).  
 [4] J. Leskovec, A. Rajaraman, and J. D. Ullman, *Mining of Massive Datasets*, 3rd ed. Cambridge, U.K.: Cambridge University Press, 2020, ch. 9, "Recommendation Systems."    
-[5] Y. Koren, "Collaborative Filtering with Temporal Dynamics," in *Proc. 15th ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining (KDD '09)*, Paris, France, 2009, pp. 447–456.  
-[6] R. Agrawal and R. Srikant, "Fast Algorithms for Mining Association Rules in Large Databases," in *Proc. 20th Int. Conf. Very Large Data Bases (VLDB '94)*, Santiago, Chile, 1994, pp. 487–499.  
-[7] S. P. Lloyd, "Least Squares Quantization in PCM," *IEEE Transactions on Information Theory*, vol. 28, no. 2, pp. 129–137, Mar. 1982.  
-[8] C. R. Harris *et al.*, "Array programming with NumPy," *Nature*, vol. 585, pp. 357–362, Sep. 2020 (Software version: NumPy 2.4.6).  
-[9] W. McKinney, "Data Structures for Statistical Computing in Python," in *Proc. 9th Python in Science Conf. (SciPy 2010)*, Austin, TX, USA, 2010, pp. 56–61 (Software version: Pandas 2.2.3).  
-[10] A. Paszke *et al.*, "PyTorch: An Imperative Style, High-Performance Deep Learning Library," in *Advances in Neural Information Processing Systems (NeurIPS)*, vol. 32, pp. 8024–8035, 2019 (Software version: PyTorch 2.14.1+cpu).  
-[11] F. Pedregosa *et al.*, "Scikit-learn: Machine Learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011 (scikit-learn 1.6.1); P. Virtanen *et al.*, "SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python," *Nature Methods*, vol. 17, pp. 261–272, 2020 (SciPy 1.16.3).  
-[12] J. D. Hunter, "Matplotlib: A 2D graphics environment," *Computing in Science & Engineering*, vol. 9, no. 3, pp. 90–95, 2007.
+[5] R. Agrawal and R. Srikant, "Fast Algorithms for Mining Association Rules in Large Databases," in *Proc. 20th Int. Conf. Very Large Data Bases (VLDB '94)*, Santiago, Chile, 1994, pp. 487–499.  
+[6] S. P. Lloyd, "Least Squares Quantization in PCM," *IEEE Transactions on Information Theory*, vol. 28, no. 2, pp. 129–137, Mar. 1982.  
+[7] C. R. Harris *et al.*, "Array programming with NumPy," *Nature*, vol. 585, pp. 357–362, Sep. 2020 (Software version: NumPy 2.4.6).  
+[8] W. McKinney, "Data Structures for Statistical Computing in Python," in *Proc. 9th Python in Science Conf. (SciPy 2010)*, Austin, TX, USA, 2010, pp. 56–61 (Software version: Pandas 2.2.3).  
+[9] A. Paszke *et al.*, "PyTorch: An Imperative Style, High-Performance Deep Learning Library," in *Advances in Neural Information Processing Systems (NeurIPS)*, vol. 32, pp. 8024–8035, 2019 (Software version: PyTorch 2.14.1+cpu).  
+[10] F. Pedregosa *et al.*, "Scikit-learn: Machine Learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011 (scikit-learn 1.6.1); P. Virtanen *et al.*, "SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python," *Nature Methods*, vol. 17, pp. 261–272, 2020 (SciPy 1.16.3).  
+[11] J. D. Hunter, "Matplotlib: A 2D graphics environment," *Computing in Science & Engineering*, vol. 9, no. 3, pp. 90–95, 2007.
 
 ### External Code & Attribution
 - **팀 자체 구현 코드:** 데이터 수집·SHA-256 무결성 검증기, 3-Fold User-Disjoint 분할기, 정규화 Bias Baseline, Content-based Ridge 회귀, User-CF·Item-CF 유사도 및 수축 추론(1M 희소 CSR 최적화 포함), 영화별 후처리 Ridge 인구통계 보정기, `DemoMF` 구조 및 공동 Ridge fold-in 추론, Apriori 탐색기, 동점 보정 Top-10 평가기, Paired Bootstrap(32청크 최적화 포함) 및 $2^3$ 요인 주효과 분석기는 팀이 `NumPy`, `Pandas`, `SciPy`, `PyTorch` 기반으로 직접 구현했습니다.
-- **외부 오픈소스 라이브러리:** `DemoMF`의 자동 미분 및 AdamW 최적화에는 `PyTorch` [11]를, K-Means 군집화·표준화·Silhouette·KFold 분할에는 `scikit-learn` [12]을, 희소 행렬 연산 및 선형 방정식 풀이에는 `SciPy` [12]를, 시각화에는 `Matplotlib` [13]을 공식 API 형태로 사용했으며 외부 추천 저장소 코드를 복사·수정하여 사용하지 않았습니다.
+- **외부 오픈소스 라이브러리:** `DemoMF`의 자동 미분 및 AdamW 최적화에는 `PyTorch` [9]를, K-Means 군집화·표준화·Silhouette·KFold 분할에는 `scikit-learn` [10]을, 희소 행렬 연산 및 선형 방정식 풀이에는 `SciPy` [10]를, 시각화에는 `Matplotlib` [11]을 공식 API 형태로 사용했으며 외부 추천 저장소 코드를 복사·수정하여 사용하지 않았습니다.
 
 ---
 
