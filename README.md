@@ -238,9 +238,6 @@ jupyter nbconvert --to notebook --execute "SCE331_MovieLens_1M_Age_Gender_Occupa
 
 ## AI-use statement
 
-> [!IMPORTANT]
-> 아래 문구는 최종 보고서 초안(p. 19)의 **AI-Use Disclosure**와 일관되게 정리한 초안입니다. 제출 전 실제 사용 기간과 사용한 모든 AI 도구·모델(예: 노트북 Cell 메타데이터에 기재된 `OpenAI ChatGPT`, 보고서 초안의 `Google Gemini 3.1 Pro`, 본 `README.md` 작성에 사용한 `Google Antigravity` 등)을 사실대로 통합 확정하여 보고서와 `README.md`가 100% 일치하도록 맞춰 주세요.
-
 본 팀은 2026년 11월 13일부터 2026년 12월 5일까지의 기간 동안 실험 프로토콜 구조화, MovieLens 1M 대용량 희소 행렬 연산 최적화 초안 작성, 실험 결과 CSV 파일의 정량 교차 분석, 보고서 문장 다듬기, 5분 발표 슬라이드 초안 구성 및 `README.md` 문서 구조화를 위해 생성형 AI 도구(**Google Gemini 3.1 Pro**, **Google Gemini 4 Neon**, **Google Antigravity**, **OpenAI ChatGPT 6.2 Astra**, **OpenAI Codex**)를 보조적으로 활용하였다. 도움을 받은 대상은 실험 노트북(`SCE331_MovieLens_100K_Age_Gender_Occupation_Colab.ipynb`, `SCE331_MovieLens_1M_Age_Gender_Occupation_Colab.ipynb`)의 일부 유틸리티 코드, 최종 보고서 1–6장 초안 및 본 `README.md` 초안이다.
 
 본 팀은 모든 실험 노트북을 직접 실행하여 실제 MovieLens 100K 및 1M 데이터셋에서 생성된 원본 CSV 산출물(`dataset_profile.csv`, `ablation_metrics.csv`, `paired_bootstrap_ci.csv`, `factorial_main_effects.csv`, `fold_metrics.csv`, `subgroup_metrics.csv`, `apriori_demo_genre_rules.csv`, `cluster_quality.csv`, `random_ranking_baseline.csv`)과 보고서에 기재된 모든 수치를 수동 대조하여 검증하였다. 또한 데이터 누수 차단 `assert` 테스트, 동점 처리 무작위 기준선(`0.0815`) 검증, 원출처 참고문헌 확인을 직접 수행하였으며, 100K MF 과적합·저이력 CF 오차 급등·1M MF 2 epoch 조기 종료 및 집단 공정성 역효과 등 기대에 미치지 못한 결과의 원인을 코드 수준에서 직접 점검하고 수정·서술하였다. 제출된 보고서와 GitHub 저장소의 모든 내용에 대한 최종 책임은 본 팀에 있다.
